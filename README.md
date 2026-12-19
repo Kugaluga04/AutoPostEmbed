@@ -223,17 +223,13 @@ AutoPostEmbed/
 
 ## 🧭 Known limits and next steps
 
-* **No `requirements.txt` yet.** The libraries have to be installed by name (see [Quick start](#-quick-start)).
 * **Private mode still removes the channel message.** With `?`, the original disappears from the channel and the fixed link only goes to your DMs.
 * **Attachments and replies are lost.** The bot reposts the text only, so images attached to the same message don't carry over, and neither does the reply link.
 * **Exact link formats only.** Links like `mobile.twitter.com` or `fxtwitter.com` aren't recognised yet.
 * **Depends on outside sites.** If vxtwitter.com or kkinstagram.com go down, the previews stop working too.
 
 ### Ideas
-- [ ] Add a `requirements.txt` and a `.env.example`
-- [ ] Use Discord's reply feature so the repost links back to the conversation
 - [ ] Recognise more link formats (mobile links, TikTok, Reddit)
-- [ ] A `!fix off` command so people can opt out
 - [ ] Log errors to a file as well as printing them
 
 ---
