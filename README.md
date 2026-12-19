@@ -55,13 +55,11 @@ Sites like **vxtwitter.com** and **kkinstagram.com** fix this. Change the domain
 | | |
 |---|---|
 | 🔁 **Automatic link swap** | Links from Twitter/X and Instagram are converted as soon as they're posted |
-| 🎯 **Removes the right message** | The bot deletes the exact message that had the link, even when several people post at once |
+| 🎯 **Removes the right message** | Only the message that had the link is deleted |
 | 🏷️ **Credits the sender** | Every repost starts with *"Sent by username"* |
 | 🛡️ **Safe usernames** | Discord formatting characters in names (such as `*` or `_`) are escaped so a username can't break the message |
-| 🔒 **Private mode** | Start a message with `?` and the fixed link goes to your DMs instead of the channel |
 | 🧯 **Doesn't crash on errors** | Problems with deleting or sending are caught and printed in the terminal, and the bot keeps running |
 | 🙈 **Ignores itself** | The bot never reacts to its own messages, so it can't get stuck in a loop |
-| 🔑 **Token kept out of the code** | The bot token is read from a `.env` file instead of being written in the script |
 
 ---
 
@@ -95,11 +93,11 @@ Each new message reaches the bot as its own `message` object through the `on_mes
 
 The delete sits in its own `try` block and catches three errors separately. Each one prints a clear note in the terminal:
 
-| Error | What it means |
-|---|---|
-| `discord.Forbidden` | The bot doesn't have **Manage Messages** in that channel |
-| `discord.NotFound` | The message was already gone, usually because the sender deleted it first |
-| `discord.HTTPException` | Discord couldn't complete the request, often a short outage or a rate limit |
+| Error | What it means | What to do |
+|---|---|---|
+| `discord.Forbidden` | The bot doesn't have **Manage Messages** in that channel | Give the bot that permission |
+| `discord.NotFound` | The message was already gone, usually because the sender deleted it first | Nothing |
+| `discord.HTTPException` | Discord couldn't complete the request, often a short outage or a rate limit | Wait and try again. If it keeps happening, check Discord's status page |
 
 The part that builds and sends the fixed link has its own `try` block too. A failed delete or a failed send is printed and skipped, and the bot carries on with the next message.
 
@@ -112,8 +110,7 @@ The part that builds and sends the fixed link has its own `try` block too. A fai
 | Language | **Python 3.8+** |
 | Discord connection | **discord.py 2.x** (the `Client` class and the `on_message` event) |
 | Secrets | **python-dotenv** (loads `DISCORD_TOKEN` from `.env`) |
-| Embed fixers | [vxtwitter.com](https://vxtwitter.com) and kkinstagram.com (third-party services) |
-| Hosting | Any computer with Python. Planned: my Ubuntu home server, running as a systemd service |
+| Hosting | Any computer that can run Python |
 
 No database or web server is needed.
 
@@ -201,18 +198,16 @@ AutoPostEmbed/
 ├── main.py          The bot itself: listens for links, then deletes and reposts them
 ├── responses.py     get_response(): swaps Twitter/X and Instagram domains for the embed-fixing sites
 ├── README.md        This file
-└── .env             Your bot token (you make this, and it never goes on GitHub)
+└── .env             Your bot token (you make this yourself)
 ```
 
 ---
 
 ## 🔒 Security notes
 
-* The bot token lives in `.env` and **never** in the code. Anyone with the token can control the bot.
-* If a token is ever pushed to GitHub by mistake, reset it straight away in the Developer Portal. Deleting the commit isn't enough.
+* Anyone with the bot token can control the bot. If it's ever pushed to GitHub by mistake, reset it straight away in the Developer Portal. Deleting the commit isn't enough.
 * **Manage Messages** lets the bot delete other people's messages. Only add it to servers where everyone expects that.
 * The bot doesn't save or log message content. It only reads a message long enough to act on it.
-* Previews are built by **vxtwitter.com** and **kkinstagram.com** when Discord fetches the link. These are third-party sites and not part of this project.
 
 ---
 
@@ -222,9 +217,7 @@ AutoPostEmbed/
 2. **async and await.** Discord actions like sending and deleting have to be awaited.
 3. **Discord's API.** How bot accounts and tokens work, and how intents and permissions control what a bot is allowed to do.
 4. **String handling.** Finding links inside message text and swapping their domains. Escaping Markdown characters so usernames display properly.
-5. **Keeping secrets safe.** Using a `.env` file instead of a hard-coded token.
-6. **Fixing a timing bug.** The first version deleted the newest message in the channel with `purge(limit=1)`. When two people posted at almost the same moment, it could delete the wrong one. Switching to `message.delete()` on the message from the event fixed it, because the bot now acts on the exact message it checked.
-7. **Handling errors on purpose.** Catching each of the three delete errors on its own makes it obvious from the terminal what went wrong, instead of one vague error.
+5. **Fixing a timing bug.** The first version deleted the newest message in the channel with `purge(limit=1)`. When two people posted at almost the same moment, it could delete the wrong one. Switching to `message.delete()` on the message from the event fixed it, because the bot now acts on the exact message it checked.
 
 ---
 
@@ -237,8 +230,6 @@ AutoPostEmbed/
 * **Depends on outside sites.** If vxtwitter.com or kkinstagram.com go down, the previews stop working too.
 
 ### Ideas
-- [x] Delete the exact message that triggered the bot
-- [x] Catch delete errors separately so the bot never crashes on them
 - [ ] Add a `requirements.txt` and a `.env.example`
 - [ ] Use Discord's reply feature so the repost links back to the conversation
 - [ ] Recognise more link formats (mobile links, TikTok, Reddit)
@@ -255,12 +246,8 @@ AutoPostEmbed/
 | `Improper token has been passed` | The token in `.env` is wrong or was reset. Copy a fresh one from the Developer Portal |
 | The bot won't log in and `TOKEN` is `None` | `.env` is missing or misnamed (for example `.env.txt` on Windows). It also has to sit in the folder you run `main.py` from |
 | `PrivilegedIntentsRequired` | Turn on **Message Content Intent** on the Bot page in the Developer Portal |
-| Bot is online but ignores links | Message Content Intent is off, or the bot can't see that channel. Check its role and channel permissions |
-| Terminal prints a **Forbidden** error when deleting | Give the bot **Manage Messages** in that channel or server |
-| Terminal prints a **NotFound** error when deleting | Nothing to fix. The sender removed their message before the bot could |
-| Terminal prints an **HTTPException** when deleting | Usually a short Discord problem or a rate limit. If it keeps happening, check Discord's status page |
+| Bot is online but ignores links | The bot can't see that channel. Check its role and channel permissions |
 | Private mode (`?`) sends nothing | The user has DMs from server members turned off. They need to allow them in **Privacy Settings** |
-| The fixed link posts but no preview appears | The embed site is down or slow. Try again later, or open the link in a browser to check |
 
 ---
 
