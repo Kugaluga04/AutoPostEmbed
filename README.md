@@ -144,7 +144,7 @@ You need **Python 3.8 or newer** and a Discord account that can add bots to your
    python -m venv .venv
    .venv\Scripts\activate        # Windows
    source .venv/bin/activate     # Linux and macOS
-   pip install discord.py python-dotenv
+   pip install -r requirements.txt
    ```
 
 5. **Add your token.** Make a file called **`.env`** in the project folder with one line:
